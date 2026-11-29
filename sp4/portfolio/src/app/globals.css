@@ -107,3 +107,7 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #ff5c00;
 }
+
+.font-hand {
+  font-family: var(--font-hand), cursive;
+}
