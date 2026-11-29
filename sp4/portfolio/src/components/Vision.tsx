@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Container, Reveal, EASE } from "./ui";
 
 // Typing animation for the command
-const TYPING_TEXT = "ship --vibe";
+const TYPING_TEXT = "@sayanlofi";
 
 export default function Vision() {
   return (
@@ -68,7 +68,7 @@ export default function Vision() {
             <div className="relative flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
               {/* Terminal one-liner with typing animation */}
               <p className="font-mono text-xs leading-relaxed sm:text-sm">
-                <span className="text-[#FF9A5C]">@sayanlofi </span>
+                <span className="text-[#FF9A5C]"> Sayan Chatterjee </span>
                 <span className="text-white/90">
                   <motion.span
                     initial={{ width: 0 }}
