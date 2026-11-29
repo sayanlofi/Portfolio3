@@ -16,19 +16,31 @@ export default function Contact() {
   const [toast, setToast] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (sending) return;
-    setSending(true);
-    const form = e.currentTarget;
-    // Simulated async send — swap for an API route / service later.
-    setTimeout(() => {
-      setSending(false);
-      form.reset();
-      setToast("Message sent — I'll get back to you soon ⚡");
-      setTimeout(() => setToast(null), 4200);
-    }, 700);
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  if (sending) return;
+  setSending(true);
+  
+  const form = e.currentTarget;
+  const formData = new FormData(form);
+  
+  const res = await fetch('/api/contact', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: formData.get('name'),
+      email: formData.get('email'),
+      message: formData.get('message'),
+    }),
+  });
+  
+  if (res.ok) {
+    form.reset();
+    setToast("Message sent – I'll get back to you soon ⚡");
+    setTimeout(() => setToast(null), 4200);
   }
+  
+  setSending(false);
+}
 
   return (
     <section id="contact" className="scroll-mt-24 pb-20">
