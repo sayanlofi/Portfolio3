@@ -108,7 +108,7 @@ export default function Hero() {
                 transition={{ delay: 0.55, duration: 0.7, ease: EASE }}
                 className="mt-6 max-w-md text-base leading-relaxed text-white/75 sm:text-lg"
               >
-                Clean architecture, bold interfaces, and code that feels alive.
+                Building my life with Coding...
               </motion.p>
 
               <motion.div
