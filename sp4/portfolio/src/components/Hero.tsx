@@ -106,7 +106,7 @@ export default function Hero() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.55, duration: 0.7, ease: EASE }}
-                className="mt-6 max-w-md text-base leading-relaxed text-white/75 sm:text-lg"
+                className="mt-6 max-w-md [font-family:var(--font-hand)] text-xl leading-relaxed text-white/75 sm:text-2xl"
               >
                 Building my life with Coding...
               </motion.p>
