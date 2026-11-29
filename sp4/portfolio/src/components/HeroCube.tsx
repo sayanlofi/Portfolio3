@@ -3,7 +3,7 @@
 export default function HeroCube() {
   return (
     <div className="relative flex h-full w-full items-center justify-center p-6 lg:p-10">
-      {/* Subtle outer glow (optional, behind the card) */}
+      {/* Subtle outer glow behind the card */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-40"
@@ -14,7 +14,6 @@ export default function HeroCube() {
       />
 
       <style>{`
-        /* --- ANIMATIONS --- */
         @keyframes subtleFloat {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-5px); }
@@ -37,7 +36,6 @@ export default function HeroCube() {
           50% { opacity: 0.7; }
         }
 
-        /* --- CLASSES --- */
         .anim-float { animation: subtleFloat 4s ease-in-out infinite; }
         .anim-type { animation: handType 0.3s ease-in-out infinite; }
         .anim-wave-1 { animation: waveExpand 2.5s ease-out infinite; }
@@ -47,24 +45,14 @@ export default function HeroCube() {
         .anim-code { animation: codePulse 3s ease-in-out infinite; }
       `}</style>
 
-      {/* --- THE DARK UI CARD (Replaces the orange background for this component) --- */}
+      {/* Dark obsidian UI card container */}
       <div
-        className="relative aspect-[1/1] w-full max-w-[450px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0A0A0A] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)]"
+        className="relative aspect-[1/1] w-full max-w-[450px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0A0A0A]"
         style={{
           boxShadow:
             "0 10px 30px -10px rgba(0,0,0,0.6), inset 0 1px 0 0 rgba(255,255,255,0.05)",
         }}
       >
-        {/* Card Grain Overlay for depth */}
-        <div
-          className="absolute inset-0 opacity-[0.015]"
-          style={{
-            backgroundImage:
-              "url(https://www.transparenttextures.com/patterns/diagmonds-light.png)",
-          }}
-        />
-
-        {/* --- ILLUSTRATION SVG --- */}
         <svg
           viewBox="0 0 400 400"
           className="relative z-10 h-full w-full p-4"
@@ -72,7 +60,6 @@ export default function HeroCube() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            {/* Soft Glow Filter */}
             <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="coloredBlur" />
               <feMerge>
@@ -81,7 +68,6 @@ export default function HeroCube() {
               </feMerge>
             </filter>
 
-            {/* Screen Light Gradient */}
             <linearGradient
               id="screenLight"
               x1="190"
@@ -95,16 +81,29 @@ export default function HeroCube() {
             </linearGradient>
           </defs>
 
-          {/* --- BACKGROUND ELEMENTS --- */}
-          {/* Drifting Code Symbols */}
-          <g className="anim-code" fill="#FFFFFF" fillOpacity="0.3" fontFamil="monospace" fontSize="12">
-            <text x="40" y="60">&lt;div&gt;</text>
-            <text x="320" y="80">{"{...}"}</text>
-            <text x="30" y="360">async</text>
-            <text x="340" y="330">() =&gt;</text>
+          {/* Drifting code symbols */}
+          <g
+            className="anim-code"
+            fill="#FFFFFF"
+            fillOpacity="0.3"
+            fontFamily="monospace"
+            fontSize="12"
+          >
+            <text x="40" y="60">
+              {"<div>"}
+            </text>
+            <text x="320" y="80">
+              {"{...}"}
+            </text>
+            <text x="30" y="360">
+              async
+            </text>
+            <text x="340" y="330">
+              {"() =>"}
+            </text>
           </g>
 
-          {/* Music Signal Waves (Subtle) */}
+          {/* Subtle music signal waves */}
           <circle
             className="anim-wave-1"
             cx="85"
@@ -124,7 +123,7 @@ export default function HeroCube() {
             strokeOpacity="0.3"
           />
 
-          {/* Floating Notes */}
+          {/* Floating notes */}
           <g className="anim-note-1" filter="url(#softGlow)">
             <path
               d="M60 110 L60 90 L72 85 L72 105 Z"
@@ -145,9 +144,9 @@ export default function HeroCube() {
             <circle cx="109" cy="90" r="2.8" fill="#FFB27A" />
           </g>
 
-          {/* --- THE CHARACTER --- */}
+          {/* Character */}
           <g className="anim-float" transform="translate(0, 10)">
-            {/* Hoodie Body (Deep Charcoal) */}
+            {/* Hoodie body */}
             <path
               d="M110 340 C110 300, 130 260, 180 245 C215 235, 245 235, 280 245 C330 260, 350 300, 350 340 L110 340 Z"
               fill="#141414"
@@ -155,7 +154,7 @@ export default function HeroCube() {
               strokeWidth="1.5"
             />
 
-            {/* Head & Neck (Profile) */}
+            {/* Head & neck */}
             <path
               d="M170 250 C170 220, 190 180, 230 180 C260 180, 280 200, 280 230 L280 250 Z"
               fill="#1A1A1A"
@@ -163,14 +162,13 @@ export default function HeroCube() {
               strokeWidth="1.5"
             />
 
-            {/* Hair (Styled Spikes) */}
+            {/* Hair */}
             <path
               d="M175 210 C175 180, 190 160, 215 158 C230 156, 250 165, 260 175 C270 165, 285 158, 300 162 C320 168, 315 200, 305 210 C315 215, 310 235, 290 235 L185 235 C170 235, 175 215, 175 210 Z"
               fill="#080808"
               stroke="#FF5C00"
               strokeWidth="1"
             />
-            {/* Hair Highlight */}
             <path
               d="M200 168 C210 165, 230 165, 240 172"
               stroke="#FFB27A"
@@ -179,7 +177,6 @@ export default function HeroCube() {
             />
 
             {/* Headphones */}
-            {/* Band */}
             <path
               d="M188 200 C188 170, 210 155, 240 155 C270 155, 292 170, 292 200"
               stroke="#FF5C00"
@@ -193,7 +190,6 @@ export default function HeroCube() {
               strokeLinecap="round"
               strokeOpacity="0.6"
             />
-            {/* Earcup */}
             <rect
               x="178"
               y="195"
@@ -204,7 +200,6 @@ export default function HeroCube() {
               stroke="#FFB27A"
               strokeWidth="2"
             />
-            {/* Earcup Detail */}
             <circle
               cx="191"
               cy="213"
@@ -214,7 +209,7 @@ export default function HeroCube() {
             />
             <circle cx="191" cy="213" r="2" fill="#FFFFFF" />
 
-            {/* Glasses (Minimalist) */}
+            {/* Glasses */}
             <path
               d="M250 205 L280 205"
               stroke="#FFFFFF"
@@ -233,7 +228,7 @@ export default function HeroCube() {
               strokeWidth="0.5"
             />
 
-            {/* Arm & Typing Hand (Right) */}
+            {/* Right typing arm */}
             <g className="anim-type" style={{ animationDelay: "0.1s" }}>
               <path
                 d="M230 270 L285 295 L305 315"
@@ -248,11 +243,10 @@ export default function HeroCube() {
                 strokeWidth="2"
                 strokeLinecap="round"
               />
-              {/* Hand Detail */}
               <path d="M300 310 L315 320 L310 325 L295 315 Z" fill="#FFB27A" />
             </g>
 
-            {/* Arm & Typing Hand (Left) */}
+            {/* Left typing arm */}
             <g className="anim-type" style={{ animationDelay: "0.2s" }}>
               <path
                 d="M190 260 L230 288 L260 305"
@@ -267,19 +261,15 @@ export default function HeroCube() {
                 strokeWidth="2"
                 strokeLinecap="round"
               />
-              {/* Hand Detail */}
               <path d="M255 300 L270 310 L265 315 L250 305 Z" fill="#FFB27A" />
             </g>
           </g>
 
-          {/* --- LAPTOP & DESK --- */}
-          {/* Screen Light Cone */}
+          {/* Laptop & desk */}
           <polygon
             points="260,310 350,200 370,220 285,325"
             fill="url(#screenLight)"
           />
-
-          {/* Laptop Base */}
           <rect
             x="240"
             y="325"
@@ -290,14 +280,12 @@ export default function HeroCube() {
             stroke="#FFB27A"
             strokeWidth="1.5"
           />
-          {/* Laptop Lid */}
           <path
             d="M335 325 L360 210 C361 205, 358 202, 353 202 L345 202 C340 202, 337 205, 336 210 L312 325 Z"
             fill="#141414"
             stroke="#FFFFFF"
             strokeWidth="1.5"
           />
-          {/* Screen Display (Glowing line) */}
           <line
             x1="352"
             y1="212"
@@ -308,8 +296,6 @@ export default function HeroCube() {
             strokeLinecap="round"
             filter="url(#softGlow)"
           />
-
-          {/* Desk Surface Line */}
           <line
             x1="50"
             y1="350"
