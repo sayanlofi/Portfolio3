@@ -68,7 +68,7 @@ export default function Vision() {
             <div className="relative flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
               {/* Terminal one-liner with typing animation */}
               <p className="font-mono text-xs leading-relaxed sm:text-sm">
-                <span className="text-[#FF9A5C]">sayan@dev:~$ </span>
+                <span className="text-[#FF9A5C]">@sayanlofi </span>
                 <span className="text-white/90">
                   <motion.span
                     initial={{ width: 0 }}
