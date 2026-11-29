@@ -9,7 +9,7 @@ const LINKS = [
   { label: "Email", handle: "sayanchatterjee.iitjee@gmail.com", href: "mailto:sayanchatterjee.iitjee@gmail.com" },
   { label: "X", handle: "@sayanlofi", href: "https://x.com/sayanlofi" },
   { label: "LinkedIn", handle: "in/sayanlofi", href: "https://www.linkedin.com/in/sayanlofi" },
-  { label: "YouTube", handle: "@sayanlofi", href: "https://www.youtube.com/@sayanlofi" },
+  { label: "YouTube", handle: "@ghoticnyxar", href: "https://www.youtube.com/@ghoticnyxar" },
 ];
 
 export default function Contact() {
