@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 export default function Footer() {
   return (
     <footer className="border-t border-white/5 bg-ink py-10">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-5 px-5 text-center sm:px-8">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 px-5 text-center sm:px-8">
         {/* Monogram echo */}
         <motion.a
           href="#home"
@@ -19,10 +19,27 @@ export default function Footer() {
         </motion.a>
 
         <p className="font-mono text-[11px] leading-relaxed text-muted sm:text-xs">
-          © 2026 Sayan Chatterjee (@sayanlofi). Built with Next.js, Tailwind &amp; Vibe Coding.
+          © 2026 Sayan Chatterjee (
+          <a
+            href="https://github.com/sayanlofi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white/80 underline-offset-4 transition hover:text-accent hover:underline"
+          >
+            @sayanlofi
+          </a>
+          ) · Licensed under{" "}
+          <a
+            href="https://opensource.org/licenses/MIT"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white/80 underline-offset-4 transition hover:text-accent hover:underline"
+          >
+            MIT License
+          </a>
         </p>
 
-        <div className="flex items-center gap-1.5" aria-hidden>
+        <div className="flex items-center gap-1.5" aria-hidden="true">
           <span className="h-1 w-1 rounded-full bg-accent/70" />
           <span className="h-1 w-1 rounded-full bg-accent/40" />
           <span className="h-1 w-1 rounded-full bg-accent/20" />
