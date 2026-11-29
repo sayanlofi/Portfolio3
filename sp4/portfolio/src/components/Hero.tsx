@@ -82,14 +82,14 @@ export default function Hero() {
           <div className="relative grid items-center gap-8 px-6 py-12 sm:px-10 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-4 lg:px-14 lg:py-20">
             {/* Left copy */}
             <div>
-              <motion.p
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25, duration: 0.6, ease: EASE }}
-                className="font-mono text-sm tracking-wide text-white/85 sm:text-base"
-              >
-                Hey, I&apos;m Sayan — a
-              </motion.p>
+             <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25, duration: 0.6, ease: EASE }}
+              className="[font-family:var(--font-hand)] text-xl font-semibold text-white/85 sm:text-2xl"
+            >
+              Hey, I&apos;m Sayan Chatterjee — a
+            </motion.p>
 
               <motion.h1
                 initial={{ opacity: 0, y: 26 }}
