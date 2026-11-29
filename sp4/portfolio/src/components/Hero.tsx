@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import type { MouseEvent, ReactNode } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import dynamic from "next/dynamic";
 import { Container, EASE, springHover } from "./ui";
 import TechMarquee from "./TechMarquee";
@@ -13,6 +14,52 @@ const HeroCube = dynamic(() => import("./HeroCube"), {
     </div>
   ),
 });
+
+function MagneticButton({
+  href,
+  className,
+  children,
+  external = false,
+}: {
+  href: string;
+  className: string;
+  children: ReactNode;
+  external?: boolean;
+}) {
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+
+  const x = useSpring(rawX, { stiffness: 280, damping: 20, mass: 0.4 });
+  const y = useSpring(rawY, { stiffness: 280, damping: 20, mass: 0.4 });
+
+  function handleMouseMove(e: MouseEvent<HTMLAnchorElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const offsetX = e.clientX - (rect.left + rect.width / 2);
+    const offsetY = e.clientY - (rect.top + rect.height / 2);
+    rawX.set(offsetX * 0.22);
+    rawY.set(offsetY * 0.22);
+  }
+
+  function handleMouseLeave() {
+    rawX.set(0);
+    rawY.set(0);
+  }
+
+  return (
+    <motion.a
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      style={{ x, y }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      {...springHover}
+      className={className}
+    >
+      {children}
+    </motion.a>
+  );
+}
 
 export default function Hero() {
   return (
@@ -70,20 +117,25 @@ export default function Hero() {
                 transition={{ delay: 0.7, duration: 0.7, ease: EASE }}
                 className="mt-9 flex flex-wrap items-center gap-4"
               >
-                <motion.a
+                <MagneticButton
                   href="#projects"
-                  {...springHover}
                   className="rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-black"
                 >
                   View Projects →
-                </motion.a>
-                <motion.a
+                </MagneticButton>
+                <MagneticButton
                   href="#contact"
-                  {...springHover}
                   className="rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-white/10"
                 >
                   Let&apos;s Talk
-                </motion.a>
+                </MagneticButton>
+                <MagneticButton
+                  href="/resume.pdf"
+                  external
+                  className="rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white/90 backdrop-blur-sm transition-colors hover:border-white/60 hover:bg-white/15 hover:text-white"
+                >
+                  Resume ↗
+                </MagneticButton>
               </motion.div>
             </div>
 
