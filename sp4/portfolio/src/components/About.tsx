@@ -22,7 +22,7 @@ export default function About() {
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-8 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                By day I&apos;m grinding <span className="text-white">DSA in C++</span> — sharpening
+                I&apos;m grinding <span className="text-white">DSA in C++</span> — sharpening
                 logic in problems and The rest of the time I&apos;m building{" "}
                 <span className="text-white">fast React &amp; Next.js apps</span> shipped on Vercel.
               </p>
