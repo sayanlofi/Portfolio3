@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
-import { Caveat } from "next/font/google";
 
 const caveat = Caveat({
   subsets: ["latin"],
   weight: ["600", "700"],
   variable: "--font-hand",
 });
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en" className={caveat.variable}>
-      <body>{children}</body>
-    </html>
-  );
-}
 
 const inter = Inter({
   subsets: ["latin"],
@@ -51,7 +42,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrains.variable} ${caveat.variable}`}
+    >
       <body className="font-sans antialiased">{children}</body>
     </html>
   );
