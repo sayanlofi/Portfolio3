@@ -1,313 +1,487 @@
 "use client";
 
-export default function HeroCube() {
+import { Canvas, useFrame } from "@react-three/fiber";
+import { RoundedBox } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { Vector3, CanvasTexture, SRGBColorSpace, AdditiveBlending } from "three";
+
+/* ── YOUR PALETTE (remembered) ─────────────────────────────── */
+const C = {
+  orange: "#FF5C00",
+  deep:   "#FF2D00",
+  light:  "#FFB27A",
+  dark:   "#0A0A0A",
+  white:  "#FFFFFF",
+};
+
+/* ── Typing / beat math ────────────────────────────────────── */
+const tap = (t: number, seed: number) =>
+  Math.max(0, Math.sin(t * 11 + seed) * Math.sin(t * 4.3 + seed * 2));
+
+/* ── Helper: a cylinder limb between two points ────────────── */
+function Limb({ from, to, r, color }: {
+  from: [number, number, number]; to: [number, number, number];
+  r: number; color: string;
+}) {
+  const ref = useRef<THREE.Mesh>(null);
+  const a = new Vector3(...from), b = new Vector3(...to);
+  const dir = new Vector3().subVectors(b, a);
+  const len = dir.length();
   return (
-    <div className="relative flex h-full w-full items-center justify-center p-6 lg:p-10">
-      {/* Subtle outer glow behind the card */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, rgba(255,92,0,0.15), transparent 60%)",
-        }}
-      />
+    <mesh ref={ref}
+      position={a.clone().addScaledVector(dir, 0.5)}
+      quaternion={new THREE.Quaternion().setFromUnitVectors(new Vector3(0,1,0), dir.normalize())}
+      scale={[1, len, 1]}>
+      <cylinderGeometry args={[r, r, 1, 10]} />
+      <meshStandardMaterial color={color} roughness={0.6} />
+    </mesh>
+  );
+}
 
-      <style>{`
-        @keyframes subtleFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-5px); }
-        }
-        @keyframes handType {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-3px); }
-        }
-        @keyframes waveExpand {
-          0% { transform: scale(0.9); opacity: 1; }
-          100% { transform: scale(1.8); opacity: 0; }
-        }
-        @keyframes noteRise {
-          0% { transform: translateY(0) scale(0.8); opacity: 0; }
-          20% { opacity: 1; }
-          100% { transform: translateY(-30px) scale(1); opacity: 0; }
-        }
-        @keyframes codePulse {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 0.7; }
-        }
+/* ── Head + headphones + eyes ──────────────────────────────── */
+function Head({ motion }: { motion: boolean }) {
+  const g = useRef<THREE.Group>(null);
+  const eyes = useRef<THREE.Mesh[]>([]);
+  const led = useRef<THREE.Mesh>(null);
 
-        .anim-float { animation: subtleFloat 4s ease-in-out infinite; }
-        .anim-type { animation: handType 0.3s ease-in-out infinite; }
-        .anim-wave-1 { animation: waveExpand 2.5s ease-out infinite; }
-        .anim-wave-2 { animation: waveExpand 2.5s ease-out 0.8s infinite; }
-        .anim-note-1 { animation: noteRise 3s ease-in-out infinite; }
-        .anim-note-2 { animation: noteRise 3s ease-in-out 1.5s infinite; }
-        .anim-code { animation: codePulse 3s ease-in-out infinite; }
-      `}</style>
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (!motion || !g.current) return;
+    const beat = t * Math.PI * 2 * 1.9;            // ~114 bpm head bob
+    g.current.position.y = 1.62 + Math.sin(beat) * 0.012;
+    g.current.rotation.z = Math.sin(beat) * 0.03;
+    const blink = t % 3.4 < 0.12 ? 0.1 : 1;
+    eyes.current.forEach((e) => e && (e.scale.y = blink));
+    if (led.current)
+      (led.current.material as THREE.MeshBasicMaterial).opacity =
+        0.5 + Math.abs(Math.sin(t * 3)) * 0.5;
+  });
 
-      {/* Dark obsidian UI card container */}
-      <div
-        className="relative aspect-[1/1] w-full max-w-[450px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0A0A0A]"
-        style={{
-          boxShadow:
-            "0 10px 30px -10px rgba(0,0,0,0.6), inset 0 1px 0 0 rgba(255,255,255,0.05)",
-        }}
-      >
-        <svg
-          viewBox="0 0 400 400"
-          className="relative z-10 h-full w-full p-4"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
+  return (
+    <group ref={g} position={[0, 1.62, 0]}>
+      {/* head */}
+      <mesh><sphereGeometry args={[0.3, 24, 24]} />
+        <meshStandardMaterial color={C.light} roughness={0.7} /></mesh>
+      {/* hair */}
+      <mesh position={[0, 0.1, -0.04]} scale={[1.05, 0.75, 1.05]}>
+        <sphereGeometry args={[0.3, 20, 20]} />
+        <meshStandardMaterial color={C.dark} roughness={0.9} /></mesh>
+      {/* eyes */}
+      {[-0.1, 0.1].map((x, i) => (
+        <mesh key={x} position={[x, 0.02, 0.27]}
+          ref={(el) => { if (el) eyes.current[i] = el; }}>
+          <sphereGeometry args={[0.035, 10, 10]} />
+          <meshBasicMaterial color={C.dark} /></mesh>
+      ))}
+      {/* headphone band (arc over the top) */}
+      <mesh rotation={[0, 0, 0]}>
+        <torusGeometry args={[0.34, 0.035, 10, 40, Math.PI]} />
+        <meshStandardMaterial color={C.dark} roughness={0.4} metalness={0.3} /></mesh>
+      {/* cups + pulsing LED */}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 0.33, -0.02, 0]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.12, 20]} />
+            <meshStandardMaterial color={C.dark} roughness={0.35} metalness={0.4} /></mesh>
+          <mesh position={[s * 0.07, 0, 0]} rotation={[0, 0, Math.PI / 2]} ref={s === 1 ? led : undefined}>
+            <cylinderGeometry args={[0.03, 0.03, 0.005, 12]} />
+            <meshBasicMaterial color={C.orange} transparent opacity={0.8} /></mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
 
-            <linearGradient
-              id="screenLight"
-              x1="190"
-              y1="190"
-              x2="320"
-              y2="320"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#FFB27A" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#FF5C00" stopOpacity="0" />
-            </linearGradient>
-          </defs>
+/* ── Music signal rings + floating notes, emitted from cups ─ */
+function MusicRings({ side }: { side: 1 | -1 }) {
+  const refs = useRef<THREE.Mesh[]>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    refs.current.forEach((m, i) => {
+      if (!m) return;
+      const p = (t * 0.45 + i / 4) % 1;            // staggered waves
+      const s = 0.3 + p * 1.6;
+      m.scale.set(s, s, s);
+      (m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.55;
+    });
+  });
+  return (
+    <group position={[side * 0.36, 1.6, 0]} rotation={[0, (side * Math.PI) / 2, 0]}>
+      {[0,1,2,3].map((i) => (
+        <mesh key={i} ref={(el) => { if (el) refs.current[i] = el; }}>
+          <torusGeometry args={[0.5, 0.012, 8, 48]} />
+          <meshBasicMaterial color={i % 2 ? C.light : C.orange}
+            transparent opacity={0.5} depthWrite={false} /></mesh>
+      ))}
+    </group>
+  );
+}
 
-          {/* Drifting code symbols */}
-          <g
-            className="anim-code"
-            fill="#FFFFFF"
-            fillOpacity="0.3"
-            fontFamily="monospace"
-            fontSize="12"
-          >
-            <text x="40" y="60">
-              {"<div>"}
-            </text>
-            <text x="320" y="80">
-              {"{...}"}
-            </text>
-            <text x="30" y="360">
-              async
-            </text>
-            <text x="340" y="330">
-              {"() =>"}
-            </text>
-          </g>
+function Note({ side, offset }: { side: 1 | -1; offset: number }) {
+  const g = useRef<THREE.Group>(null);
+  const mats = useRef<THREE.MeshBasicMaterial[]>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    const p = (t * 0.3 + offset) % 1;
+    if (!g.current) return;
+    g.current.position.set(
+      side * (0.45 + Math.sin(p * 6 + offset * 9) * 0.1),
+      1.75 + p * 1.1, p * 0.2);
+    g.current.scale.setScalar(0.8 + p * 0.4);
+    mats.current.forEach((m) => m && (m.opacity = (1 - p) * 0.8));
+  });
+  return (
+    <group ref={g}>
+      <mesh position={[0, 0, 0]}>
+        <sphereGeometry args={[0.05, 10, 10]} />
+        <meshBasicMaterial ref={(r) => { if (r) mats.current[0] = r; }}
+          color={C.orange} transparent /></mesh>
+      <mesh position={[0.045, 0.1, 0]}>
+        <cylinderGeometry args={[0.008, 0.008, 0.2, 6]} />
+        <meshBasicMaterial ref={(r) => { if (r) mats.current[1] = r; }}
+          color={C.orange} transparent /></mesh>
+      <mesh position={[0.085, 0.17, 0]}>
+        <boxGeometry args={[0.07, 0.04, 0.01]} />
+        <meshBasicMaterial ref={(r) => { if (r) mats.current[2] = r; }}
+          color={C.light} transparent /></mesh>
+    </group>
+  );
+}
 
-          {/* Subtle music signal waves */}
-          <circle
-            className="anim-wave-1"
-            cx="85"
-            cy="130"
-            r="45"
-            stroke="#FFB27A"
-            strokeWidth="1.5"
-            strokeOpacity="0.5"
-          />
-          <circle
-            className="anim-wave-2"
-            cx="85"
-            cy="130"
-            r="65"
-            stroke="#FFFFFF"
-            strokeWidth="1"
-            strokeOpacity="0.3"
-          />
+/* ── Equalizer above the head ──────────────────────────────── */
+function Equalizer() {
+  const bars = useRef<THREE.Mesh[]>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    bars.current.forEach((b, i) => {
+      if (!b) return;
+      const v = Math.abs(Math.sin(t * (2 + i * 0.6) + i * 1.7)) *
+                (0.5 + 0.5 * Math.sin(t * 0.9 + i));
+      b.scale.y = 0.12 + v * 0.5;
+      b.position.y = b.scale.y / 2;
+    });
+  });
+  return (
+    <group position={[0, 2.15, 0]}>
+      {[0,1,2,3,4].map((i) => (
+        <mesh key={i} position={[(i - 2) * 0.11, 0, 0]}
+          ref={(el) => { if (el) bars.current[i] = el; }}>
+          <boxGeometry args={[0.06, 1, 0.06]} />
+          <meshBasicMaterial color={i === 2 ? C.light : C.orange} /></mesh>
+      ))}
+    </group>
+  );
+}
 
-          {/* Floating notes */}
-          <g className="anim-note-1" filter="url(#softGlow)">
-            <path
-              d="M60 110 L60 90 L72 85 L72 105 Z"
-              fill="#FFB27A"
-              stroke="#FF5C00"
-              strokeWidth="1"
-            />
-            <circle cx="64" cy="104" r="3" fill="#FFFFFF" />
-            <circle cx="76" cy="99" r="3" fill="#FFFFFF" />
-          </g>
-          <g className="anim-note-2" filter="url(#softGlow)">
-            <path
-              d="M105 95 L105 78 L115 74 L115 91 Z"
-              fill="#FFFFFF"
-              stroke="#FFB27A"
-              strokeWidth="1"
-            />
-            <circle cx="109" cy="90" r="2.8" fill="#FFB27A" />
-          </g>
+/* ── Typing arms + hands + wiggling fingers ────────────────── */
+function Arms() {
+  const L = useRef<THREE.Group>(null), R = useRef<THREE.Group>(null);
+  const fingers = useRef<THREE.Mesh[]>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (L.current) {
+      L.current.position.y = 0.82 - tap(t, 0.5) * 0.05;
+      L.current.position.x = -0.26 + Math.sin(t * 7) * 0.008;
+    }
+    if (R.current) {
+      R.current.position.y = 0.82 - tap(t, 2.1) * 0.05;
+      R.current.position.x = 0.26 + Math.sin(t * 6.3) * 0.008;
+    }
+    fingers.current.forEach((f, i) => {
+      if (f) f.position.y = 0.02 - tap(t, i * 1.3 + 0.7) * 0.03;
+    });
+  });
+  const Hand = ({ x, ref }: any) => (
+    <group ref={ref} position={[x, 0.82, 0.62]}>
+      <RoundedBox args={[0.16, 0.06, 0.2]} radius={0.025}>
+        <meshStandardMaterial color={C.light} roughness={0.7} /></RoundedBox>
+      {[-0.06, -0.02, 0.02, 0.06].map((fx, i) => (
+        <mesh key={fx} position={[fx, 0.02, 0.11]}
+          ref={(el) => { if (el) fingers.current.push(el); }}>
+          <boxGeometry args={[0.028, 0.02, 0.08]} />
+          <meshStandardMaterial color={C.light} roughness={0.7} /></mesh>
+      ))}
+    </group>
+  );
+  return (
+    <group>
+      <Limb from={[-0.42, 1.18, 0.05]} to={[-0.5, 0.95, 0.4]} r={0.07} color={C.orange} />
+      <Limb from={[-0.5, 0.95, 0.4]}  to={[-0.26, 0.85, 0.6]} r={0.06} color={C.orange} />
+      <Limb from={[0.42, 1.18, 0.05]} to={[0.5, 0.95, 0.4]}   r={0.07} color={C.orange} />
+      <Limb from={[0.5, 0.95, 0.4]}   to={[0.26, 0.85, 0.6]}  r={0.06} color={C.orange} />
+      <Hand x={-0.26} ref={L} />
+      <Hand x={0.26} ref={R} />
+    </group>
+  );
+}
 
-          {/* Character */}
-          <g className="anim-float" transform="translate(0, 10)">
-            {/* Hoodie body */}
-            <path
-              d="M110 340 C110 300, 130 260, 180 245 C215 235, 245 235, 280 245 C330 260, 350 300, 350 340 L110 340 Z"
-              fill="#141414"
-              stroke="#FF5C00"
-              strokeWidth="1.5"
-            />
+/* ── Torso + hoodie + breathing ────────────────────────────── */
+function Torso() {
+  const g = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (g.current)
+      g.current.scale.y = 1 + Math.sin(clock.elapsedTime * 1.1) * 0.015;
+  });
+  return (
+    <group>
+      <mesh ref={g} position={[0, 0.85, 0]}>
+        <capsuleGeometry args={[0.3, 0.45, 4, 12]} />
+        <meshStandardMaterial color={C.orange} roughness={0.75} /></mesh>
+      {/* hood behind head */}
+      <mesh position={[0, 1.28, -0.18]} scale={[1.1, 0.8, 0.7]}>
+        <sphereGeometry args={[0.26, 16, 16]} />
+        <meshStandardMaterial color={C.deep} roughness={0.8} /></mesh>
+      {/* pocket line */}
+      <mesh position={[0, 0.62, 0.29]}>
+        <boxGeometry args={[0.34, 0.02, 0.01]} />
+        <meshBasicMaterial color={C.dark} /></mesh>
+    </group>
+  );
+}
 
-            {/* Head & neck */}
-            <path
-              d="M170 250 C170 220, 190 180, 230 180 C260 180, 280 200, 280 230 L280 250 Z"
-              fill="#1A1A1A"
-              stroke="#FFB27A"
-              strokeWidth="1.5"
-            />
+/* ── Laptop (back of lid visible → glowing CodeCube logo) ──── */
+function Laptop() {
+  return (
+    <group position={[0, 0.68, 0.55]}>
+      <RoundedBox args={[1.1, 0.05, 0.75]} radius={0.02}>
+        <meshStandardMaterial color={C.dark} roughness={0.4} metalness={0.5} /></RoundedBox>
+      {/* keyboard glow strip */}
+      <mesh position={[0, 0.03, 0.1]}>
+        <boxGeometry args={[0.9, 0.005, 0.3]} />
+        <meshBasicMaterial color={C.orange} transparent opacity={0.35} /></mesh>
+      {/* lid */}
+      <group position={[0, 0.02, -0.36]} rotation={[-0.35, 0, 0]}>
+        <RoundedBox args={[1.1, 0.72, 0.03]} radius={0.015} position={[0, 0.36, 0]}>
+          <meshStandardMaterial color={C.dark} roughness={0.35} metalness={0.6} /></RoundedBox>
+        {/* logo — a nod to your cube */}
+        <mesh position={[0, 0.36, 0.025]}>
+          <icosahedronGeometry args={[0.1, 0]} />
+          <meshBasicMaterial color={C.orange} wireframe /></mesh>
+      </group>
+    </group>
+  );
+}
 
-            {/* Hair */}
-            <path
-              d="M175 210 C175 180, 190 160, 215 158 C230 156, 250 165, 260 175 C270 165, 285 158, 300 162 C320 168, 315 200, 305 210 C315 215, 310 235, 290 235 L185 235 C170 235, 175 215, 175 210 Z"
-              fill="#080808"
-              stroke="#FF5C00"
-              strokeWidth="1"
-            />
-            <path
-              d="M200 168 C210 165, 230 165, 240 172"
-              stroke="#FFB27A"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
+/* ── Holographic code panel (the "typing" content) ─────────── */
+function CodePanel() {
+  const tex = useMemo(() => {
+    const cv = document.createElement("canvas");
+    cv.width = 512; cv.height = 320;
+    const ctx = cv.getContext("2d")!;
+    const lines: { t: string; c: string }[][] = Array.from({ length: 14 }, () => {
+      const n = 2 + Math.floor(Math.random() * 4);
+      return Array.from({ length: n }, () => ({
+        t: (["const ","function ","return ","await ","let ","if ","export "]
+            [Math.floor(Math.random() * 7)] +
+            ["cube","beat","signal","render","loop","wave","pulse","node"]
+            [Math.floor(Math.random() * 8)] + "();").slice(0, 22),
+        c: Math.random() > 0.5 ? C.orange : Math.random() > 0.4 ? C.light : C.white,
+      }));
+    });
+    const texture = new CanvasTexture(cv);
+    texture.colorSpace = SRGBColorSpace;
+    let scroll = 0, acc = 0;
+    const draw = (dt: number, t: number) => {
+      scroll += dt * 14; acc += dt;
+      if (acc < 0.08) return texture;               // throttle redraw
+      acc = 0;
+      ctx.fillStyle = C.dark; ctx.fillRect(0, 0, 512, 320);
+      ctx.font = "16px monospace";
+      lines.forEach((segs, i) => {
+        let x = 16;
+        const y = ((i * 22 - scroll) % (14 * 22) + 14 * 22) % (14 * 22);
+        segs.forEach((s) => { ctx.fillStyle = s.c; ctx.fillText(s.t, x, y); x += ctx.measureText(s.t).width + 6; });
+      });
+      if (Math.floor(t * 2) % 2 === 0) {            // blinking cursor
+        ctx.fillStyle = C.orange; ctx.fillRect(16, 290, 8, 14);
+      }
+      texture.needsUpdate = true;
+      return texture;
+    };
+    return { texture, draw };
+  }, []);
 
-            {/* Headphones */}
-            <path
-              d="M188 200 C188 170, 210 155, 240 155 C270 155, 292 170, 292 200"
-              stroke="#FF5C00"
-              strokeWidth="7"
-              strokeLinecap="round"
-            />
-            <path
-              d="M188 200 C188 170, 210 155, 240 155 C270 155, 292 170, 292 200"
-              stroke="#FFFFFF"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeOpacity="0.6"
-            />
-            <rect
-              x="178"
-              y="195"
-              width="26"
-              height="36"
-              rx="8"
-              fill="#0A0A0A"
-              stroke="#FFB27A"
-              strokeWidth="2"
-            />
-            <circle
-              cx="191"
-              cy="213"
-              r="5"
-              fill="#FF5C00"
-              filter="url(#softGlow)"
-            />
-            <circle cx="191" cy="213" r="2" fill="#FFFFFF" />
+  const glow = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }, dt) => {
+    tex.draw(dt, clock.elapsedTime);
+    if (glow.current)
+      (glow.current.material as THREE.MeshBasicMaterial).opacity =
+        0.12 + Math.sin(clock.elapsedTime * 3) * 0.04;
+  });
 
-            {/* Glasses */}
-            <path
-              d="M250 205 L280 205"
-              stroke="#FFFFFF"
-              strokeWidth="1"
-              strokeOpacity="0.8"
-            />
-            <rect
-              x="255"
-              y="200"
-              width="10"
-              height="8"
-              rx="2"
-              fill="#FF5C00"
-              fillOpacity="0.2"
-              stroke="#FFB27A"
-              strokeWidth="0.5"
-            />
+  return (
+    <group position={[0, 1.15, 0.95]} rotation={[-0.18, 0, 0]}>
+      <mesh ref={glow} position={[0, 0, -0.02]}>
+        <planeGeometry args={[1.5, 1.0]} />
+        <meshBasicMaterial color={C.orange} transparent opacity={0.15}
+          blending={AdditiveBlending} depthWrite={false} /></mesh>
+      <mesh>
+        <planeGeometry args={[1.3, 0.85]} />
+        <meshBasicMaterial map={tex.texture} transparent opacity={0.92} /></mesh>
+      {/* frame */}
+      {[[0, 0.44, 1.34, 0.012], [0, -0.44, 1.34, 0.012],
+        [-0.66, 0, 0.012, 0.9], [0.66, 0, 0.012, 0.9]].map((f, i) => (
+        <mesh key={i} position={[f[0], f[1], 0.001]}>
+          <planeGeometry args={[f[2], f[3]]} />
+          <meshBasicMaterial color={C.orange} transparent opacity={0.6} /></mesh>
+      ))}
+    </group>
+  );
+}
 
-            {/* Right typing arm */}
-            <g className="anim-type" style={{ animationDelay: "0.1s" }}>
-              <path
-                d="M230 270 L285 295 L305 315"
-                stroke="#FFB27A"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeOpacity="0.9"
-              />
-              <path
-                d="M230 270 L285 295 L305 315"
-                stroke="#FF5C00"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path d="M300 310 L315 320 L310 325 L295 315 Z" fill="#FFB27A" />
-            </g>
+/* ── Coffee mug + steam ────────────────────────────────────── */
+function Mug() {
+  const steam = useRef<THREE.Mesh[]>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    steam.current.forEach((s, i) => {
+      if (!s) return;
+      const p = (t * 0.4 + i / 4) % 1;
+      s.position.y = 0.12 + p * 0.35;
+      s.position.x = Math.sin(p * 8 + i) * 0.03;
+      (s.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.35;
+    });
+  });
+  return (
+    <group position={[0.95, 0.72, 0.5]}>
+      <mesh><cylinderGeometry args={[0.07, 0.06, 0.14, 16]} />
+        <meshStandardMaterial color={C.dark} roughness={0.4} /></mesh>
+      <mesh position={[0, 0.04, 0]}>
+        <cylinderGeometry args={[0.071, 0.071, 0.03, 16]} />
+        <meshBasicMaterial color={C.orange} /></mesh>
+      <mesh position={[0.08, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <torusGeometry args={[0.04, 0.012, 8, 16, Math.PI]} />
+        <meshStandardMaterial color={C.dark} /></mesh>
+      {[0,1,2,3].map((i) => (
+        <mesh key={i} ref={(el) => { if (el) steam.current[i] = el; }}>
+          <sphereGeometry args={[0.02, 8, 8]} />
+          <meshBasicMaterial color={C.light} transparent opacity={0.3} depthWrite={false} /></mesh>
+      ))}
+    </group>
+  );
+}
 
-            {/* Left typing arm */}
-            <g className="anim-type" style={{ animationDelay: "0.2s" }}>
-              <path
-                d="M190 260 L230 288 L260 305"
-                stroke="#FFB27A"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeOpacity="0.7"
-              />
-              <path
-                d="M190 260 L230 288 L260 305"
-                stroke="#FF5C00"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path d="M255 300 L270 310 L265 315 L250 305 Z" fill="#FFB27A" />
-            </g>
-          </g>
+/* ── Drifting particles ────────────────────────────────────── */
+function Particles({ motion }: { motion: boolean }) {
+  const ref = useRef<THREE.Points>(null);
+  const N = 70;
+  const pos = useMemo(() => {
+    const a = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      a[i*3]   = (Math.random() - 0.5) * 6;
+      a[i*3+1] = Math.random() * 3.5;
+      a[i*3+2] = (Math.random() - 0.5) * 3;
+    }
+    return a;
+  }, []);
+  useFrame((_, dt) => {
+    if (!motion || !ref.current) return;
+    const arr = ref.current.geometry.attributes.position.array as Float32Array;
+    for (let i = 0; i < N; i++) {
+      arr[i*3+1] += dt * 0.12;
+      if (arr[i*3+1] > 3.5) arr[i*3+1] = -0.5;
+    }
+    ref.current.geometry.attributes.position.needsUpdate = true;
+  });
+  return (
+    <points ref={ref}>
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[pos, 3]} /></bufferGeometry>
+      <pointsMaterial size={0.025} color={C.orange} transparent opacity={0.45}
+        sizeAttenuation depthWrite={false} blending={AdditiveBlending} />
+    </points>
+  );
+}
 
-          {/* Laptop & desk */}
-          <polygon
-            points="260,310 350,200 370,220 285,325"
-            fill="url(#screenLight)"
-          />
-          <rect
-            x="240"
-            y="325"
-            width="100"
-            height="8"
-            rx="4"
-            fill="#1A1A1A"
-            stroke="#FFB27A"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M335 325 L360 210 C361 205, 358 202, 353 202 L345 202 C340 202, 337 205, 336 210 L312 325 Z"
-            fill="#141414"
-            stroke="#FFFFFF"
-            strokeWidth="1.5"
-          />
-          <line
-            x1="352"
-            y1="212"
-            x2="338"
-            y2="320"
-            stroke="#FFB27A"
-            strokeWidth="3"
-            strokeLinecap="round"
-            filter="url(#softGlow)"
-          />
-          <line
-            x1="50"
-            y1="350"
-            x2="350"
-            y2="350"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-            strokeOpacity="0.1"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+/* ── The boy assembly ──────────────────────────────────────── */
+function Boy({ motion }: { motion: boolean }) {
+  return (
+    <group>
+      <Torso />
+      <Head motion={motion} />
+      <Arms />
+      <MusicRings side={1} />
+      <MusicRings side={-1} />
+      <Note side={1} offset={0} />
+      <Note side={1} offset={0.5} />
+      <Note side={-1} offset={0.25} />
+      <Note side={-1} offset={0.75} />
+      <Equalizer />
+    </group>
+  );
+}
+
+/* ── Desk + screen light flicker ───────────────────────────── */
+function Desk() {
+  const light = useRef<THREE.PointLight>(null);
+  useFrame(({ clock }) => {
+    if (light.current)
+      light.current.intensity = 7 + Math.sin(clock.elapsedTime * 23) * 0.9 +
+        tap(clock.elapsedTime, 1) * 2;             // flickers with typing
+  });
+  return (
+    <group>
+      <mesh position={[0, 0.6, 0.3]}>
+        <boxGeometry args={[3, 0.08, 1.3]} />
+        <meshStandardMaterial color={C.dark} roughness={0.5} metalness={0.3} /></mesh>
+      <mesh position={[0, 0.63, 0.96]}>
+        <boxGeometry args={[3, 0.012, 0.012]} />
+        <meshBasicMaterial color={C.orange} /></mesh>
+      <pointLight ref={light} position={[0, 1.1, 1.1]} color={C.orange} distance={3} />
+    </group>
+  );
+}
+
+/* ── Reduced motion hook ───────────────────────────────────── */
+function useReducedMotion() {
+  const [r, setR] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setR(m.matches);
+    const h = () => setR(m.matches);
+    m.addEventListener("change", h);
+    return () => m.removeEventListener("change", h);
+  }, []);
+  return r;
+}
+
+/* ── Exported hero ─────────────────────────────────────────── */
+export default function MusicDevBoy() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  const reduced = useReducedMotion();
+  const motion = visible && !reduced;
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    io.observe(wrap.current!);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div ref={wrap} className="relative h-full w-full">
+      <div aria-hidden className="absolute inset-0" style={{
+        background:
+          "radial-gradient(circle at 50% 45%, rgba(255,92,0,0.30), rgba(255,45,0,0.10) 45%, transparent 70%)",
+      }} />
+      <Canvas
+        camera={{ position: [0, 1.5, 4.6], fov: 40 }}
+        dpr={[1, 1.5]}
+        frameloop={motion ? "always" : "never"}
+        gl={{ antialias: true, alpha: true }}
+        style={{ background: "transparent" }}>
+        <Suspense fallback={null}>
+          <ambientLight intensity={0.55} />
+          <pointLight position={[2.5, 3, 3]} intensity={30} color={C.orange} />
+          <pointLight position={[-3, 1, -2]} intensity={18} color={C.deep} />
+          <Boy motion={motion} />
+          <Laptop />
+          <CodePanel />
+          <Mug />
+          <Desk />
+          <Particles motion={motion} />
+        </Suspense>
+      </Canvas>
     </div>
   );
 }
