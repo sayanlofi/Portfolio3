@@ -138,7 +138,7 @@ export default function Contact() {
                           type="text"
                           required
                           placeholder="Your name"
-                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 text-sm text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
+                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-sm text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
                         />
                       </div>
                       <div>
@@ -153,8 +153,8 @@ export default function Contact() {
                           name="email"
                           type="email"
                           required
-                          placeholder="you@domain.com"
-                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 text-sm text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
+                          placeholder="you@gmail.com"
+                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-sm text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
                         />
                       </div>
                       <div>
