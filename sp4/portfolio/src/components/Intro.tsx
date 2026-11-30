@@ -43,7 +43,7 @@ export default function Intro() {
           </Reveal>
 
           <Reveal delay={0.12}>
-            <p className="text-base leading-relaxed text-muted sm:text-2x1 [font-family:var(--font-hand)]">
+            <p className="text-base leading-relaxed text-muted sm:text-[24px] [font-family:var(--font-hand)]">
               My core focus is <span className="text-white">Data Structures &amp; Algorithms in C++</span> —
               though I found interest in{" "}
               <span className="text-white">vibe coding, TypeScript, React, Next.js, JavaScript, HTML, Git, Firebase and experimenting with Web builds.</span> 
