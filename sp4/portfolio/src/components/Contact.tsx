@@ -154,7 +154,7 @@ export default function Contact() {
                           type="email"
                           required
                           placeholder="you@gmail.com"
-                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-1g text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
+                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-2x1 text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
                         />
                       </div>
                       <div>
@@ -170,7 +170,7 @@ export default function Contact() {
                    required
                    rows={4}
                    placeholder="Tell me about the build…"
-                   className="w-full resize-none rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-1g text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
+                   className="w-full resize-none rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-2x1 text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
                 />
                       </div>
                     </div>
@@ -179,7 +179,7 @@ export default function Contact() {
                       type="submit"
                       {...springHover}
                       disabled={sending}
-                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-1g font-semibold text-white transition-colors hover:bg-black disabled:cursor-wait disabled:opacity-70"
+                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-2x1 font-semibold text-white transition-colors hover:bg-black disabled:cursor-wait disabled:opacity-70"
                     >
                       {sending ? (
                         <>
