@@ -82,7 +82,7 @@ export default function Contact() {
               <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
                 {/* Left — links */}
                 <Reveal delay={0.1}>
-                  <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                  <h3 className="text-2xl [font-family:var(--font-hand)] text-white sm:text-3xl">
                     Have an Idea or Role
                     <br />
                     in Mind?
