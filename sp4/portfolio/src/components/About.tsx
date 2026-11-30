@@ -52,7 +52,7 @@ export default function About() {
             <TiltCard intensity={7} className="w-full max-w-md rounded-[28px] border border-white/10 bg-surface">
               <div className="relative overflow-hidden rounded-[28px]">
                 <img
-                  src="/images/portrait.jpg"
+                  src="/images/sayan-pubg-anime.jpeg"
                   alt="Stylized developer portrait lit in orange"
                   className="h-[440px] w-full object-cover object-center sm:h-[520px]"
                 />
