@@ -154,7 +154,7 @@ export default function Contact() {
                           type="email"
                           required
                           placeholder="you@gmail.com"
-                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-[22px] text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
+                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-[21px] text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
                         />
                       </div>
                       <div>
