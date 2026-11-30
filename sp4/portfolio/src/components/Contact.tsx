@@ -73,7 +73,7 @@ export default function Contact() {
                 <h2 className="text-[clamp(3rem,9vw,6.5rem)] font-semibold leading-none tracking-tight text-white drop-shadow-[0_4px_30px_rgba(0,0,0,0.25)]">
                   Contact
                 </h2>
-                <p className="mt-4 max-w-lg text-lg font-medium tracking-tight text-white/90 sm:text-xl">
+                <p className="text-2xl [font-family:var(--font-hand)] text-white sm:text-3xl">
                   Let&apos;s ship something unforgettable together.
                 </p>
               </Reveal>
@@ -154,7 +154,7 @@ export default function Contact() {
                           type="email"
                           required
                           placeholder="you@gmail.com"
-                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-sm text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
+                          className="w-full rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-sm text-white placeholder-white/85 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
                         />
                       </div>
                       <div>
