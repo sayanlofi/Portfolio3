@@ -165,13 +165,13 @@ export default function Contact() {
                           Message
                         </label>
                         <textarea
-                          id="message"
-                          name="message"
-                          required
-                          rows={4}
-                          placeholder="Tell me about the build…"
-                          className="w-full resize-none rounded-lg border border-white/25 bg-black/30 px-4 py-3 text-sm text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
-                        />
+  id="message"
+  name="message"
+  required
+  rows={4}
+  placeholder="Tell me about the build…"
+  className="w-full resize-none rounded-lg border border-white/25 bg-black/30 px-4 py-3 [font-family:var(--font-hand)] text-sm text-white placeholder-white/45 outline-none transition-all duration-300 focus:border-white/70 focus:bg-black/45"
+/>
                       </div>
                     </div>
 
