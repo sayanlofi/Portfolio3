@@ -1,8 +1,20 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function Footer() {
+  const [timeText, setTimeText] = useState<string>("");
+
+  useEffect(() => {
+    const updateTime = () => {
+      setTimeText(new Date().toLocaleTimeString());
+    };
+    updateTime();
+    const timer = setInterval(updateTime, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <footer className="border-t border-white/5 bg-ink py-10">
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 px-5 text-center sm:px-8">
@@ -28,15 +40,13 @@ export default function Footer() {
           >
             @sayanlofi
           </a>
-          ) · Licensed under{" "}
-          <a
-            href="https://opensource.org/licenses/MIT"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-white/80 underline-offset-4 transition hover:text-accent hover:underline"
-          >
-            MIT License
-          </a>
+          )
+          {timeText && (
+            <>
+              {" | "}
+              <span suppressHydrationWarning>{timeText}</span>
+            </>
+          )}
         </p>
 
         <div className="flex items-center gap-1.5" aria-hidden="true">
