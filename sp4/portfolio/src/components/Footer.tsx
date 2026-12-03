@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 
 export default function Footer() {
-  const copyrightYear = Math.max(2026, new Date().getFullYear());
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="border-t border-white/5 bg-ink py-10">
@@ -21,7 +21,7 @@ export default function Footer() {
         </motion.a>
 
         <p className="font-mono text-[11px] leading-relaxed text-muted sm:text-xs">
-          © {copyrightYear} Sayan Chatterjee (
+          © {currentYear} Sayan Chatterjee (
           <a
             href="https://github.com/sayanlofi"
             target="_blank"
