@@ -1,19 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function Footer() {
-  const [timeText, setTimeText] = useState<string>("");
-
-  useEffect(() => {
-    const updateTime = () => {
-      setTimeText(new Date().toLocaleTimeString());
-    };
-    updateTime();
-    const timer = setInterval(updateTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const copyrightYear = Math.max(2026, new Date().getFullYear());
 
   return (
     <footer className="border-t border-white/5 bg-ink py-10">
@@ -31,7 +21,7 @@ export default function Footer() {
         </motion.a>
 
         <p className="font-mono text-[11px] leading-relaxed text-muted sm:text-xs">
-          © 2026 Sayan Chatterjee (
+          © {copyrightYear} Sayan Chatterjee (
           <a
             href="https://github.com/sayanlofi"
             target="_blank"
@@ -41,12 +31,6 @@ export default function Footer() {
             @sayanlofi
           </a>
           )
-          {timeText && (
-            <>
-              {" | "}
-              <span suppressHydrationWarning>{timeText}</span>
-            </>
-          )}
         </p>
 
         <div className="flex items-center gap-1.5" aria-hidden="true">
