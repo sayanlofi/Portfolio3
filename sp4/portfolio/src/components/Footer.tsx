@@ -1,9 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState<number>(2026);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
 
   return (
     <footer className="border-t border-white/5 bg-ink py-10">
@@ -21,7 +26,7 @@ export default function Footer() {
         </motion.a>
 
         <p className="font-mono text-[11px] leading-relaxed text-muted sm:text-xs">
-          © {currentYear} Sayan Chatterjee (
+          © {year} Sayan Chatterjee (
           <a
             href="https://github.com/sayanlofi"
             target="_blank"
